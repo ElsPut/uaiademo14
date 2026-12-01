@@ -3,10 +3,12 @@ on:
   workflow_dispatch:
   
 env:
- 
+ AZ_RG_NAME: RG5
+ AZ_RG_LOC: SwedenCentral
  
 permissions:
- 
+ id-token: write
+ contents: read
 
 jobs:
   deploy:
@@ -17,19 +19,19 @@ jobs:
       - name: sign in to Azure
         uses: azure/login@v3
         with:
-          client-id: 
-          tenant-id: 
-          subscription-id: 
+          client-id: ${{secrets.AZ_CLIENT_ID}}
+          tenant-id: ${{secrets.AZ_TENANT_ID}}
+          subscription-id: ${{secrets.AZ_SUB_ID}}
 
       - name: deploy RG
         uses: azure/cli@v3
         with:
          inlineScript:
-          az group create --name  --location
+          az group create --name ${{env.AZ_RG_NAME}}  --location ${{env.AZ_RG_LOC}}
           
       - name: deploy storage
         uses: azure/arm-deploy@v1
         with:
          deploymentName: ${{github.run_Number}}
-         resourceGroupName: 
+         resourceGroupName: ${{env.AZ_RG_NAME}}
          template: ./storage.bicep
